@@ -43,7 +43,12 @@ export class StreakCanvas {
   /** Pauses the animation while the card is off-screen. */
   setVisible(visible: boolean): void {
     this.visible = visible;
-    if (visible) this.kick();
+    if (visible) {
+      this.kick();
+    } else if (this.raf) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
   }
 
   /** Caps the frame rate (eco mode); 0 for no cap. */
@@ -84,7 +89,7 @@ export class StreakCanvas {
       return;
     }
     this.last = now;
-    const dt = this.reduced ? 0 : Math.min(elapsed / 1000, 0.05);
+    const dt = this.reduced ? 0 : Math.max(0, Math.min(elapsed / 1000, 0.05));
     this.pool = this.pool.map((p) => stepParticle(p, dt, this.params.speed, Math.random));
     this.draw();
     if (this.visible && !this.reduced && this.pool.length) {

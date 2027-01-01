@@ -158,21 +158,30 @@ export class LiveWindCard extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // Home Assistant reparents cards when entering or leaving edit mode (disconnect + reconnect
+    // without a Lit update): restore the observers, history polling and streak canvas right away.
+    this._visible = true;
     this._resize = new ResizeObserver(() => this._measure());
     this._resize.observe(this);
     this._intersection = new IntersectionObserver((entries) => {
-      this._visible = entries.some((e) => e.isIntersecting);
+      if (!entries.length) return;
+      this._visible = entries[entries.length - 1].isIntersecting;
       this._streaks?.setVisible(this._visible);
     });
     this._intersection.observe(this);
     this._tickTimer = window.setInterval(() => (this._now = Date.now()), TICK_MS);
+    this._startHistory();
+    this._bindStreaks();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._resize?.disconnect();
+    this._resize = undefined;
     this._intersection?.disconnect();
+    this._intersection = undefined;
     window.clearInterval(this._tickTimer);
+    this._tickTimer = undefined;
     this._streaks?.destroy();
     this._streaks = undefined;
     this._streakCanvas = undefined;
@@ -270,6 +279,7 @@ export class LiveWindCard extends LitElement {
 
   /** Creates the streak animation on the canvas of the dial, and feeds it the wind. */
   private _bindStreaks(): void {
+    if (!this.isConnected) return;
     const canvas = this.renderRoot.querySelector<HTMLCanvasElement>('.dial canvas') ?? undefined;
     if (canvas !== this._streakCanvas) {
       this._streaks?.destroy();

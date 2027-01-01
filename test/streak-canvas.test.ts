@@ -138,8 +138,22 @@ describe('StreakCanvas', () => {
     sc.setVisible(true);
     expect(frames.size).toBe(1);
     sc.setVisible(false);
-    flushFrame(16);
     expect(frames.size).toBe(0);
+    sc.setMaxFps(20);
+    sc.setVisible(true);
+    expect(frames.size).toBe(1);
+    sc.setVisible(false);
+    expect(frames.size).toBe(0);
+    sc.destroy();
+  });
+
+  it('clamps negative frame elapsed times without throwing or stopping', () => {
+    const ctx = fakeCtx();
+    const sc = new StreakCanvas(fakeCanvas(ctx));
+    sc.update({ from: 180, speed: 30, color: '#007aff', enabled: true });
+    flushFrame(-5);
+    expect(ctx.stroke).toHaveBeenCalled();
+    expect(frames.size).toBe(1);
     sc.destroy();
   });
 

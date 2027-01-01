@@ -207,3 +207,7 @@ Conventional Commits, in English, concise, no `Co-authored-by`. Details in
   the dial), so `.side` takes `width: 100%`; otherwise it shrinks to its content, and without the
   tiles the Beaufort scale is only as wide as its labels. Check the card with and without
   `show_stats` at 360 px.
+- **Lovelace reparents cards in edit mode** (`disconnectedCallback` followed immediately by
+  `connectedCallback` on the same element, without a Lit `updated()` cycle). Anything torn down in
+  `disconnectedCallback` (`_streaks`, `_historyTimer`) must be restored in `connectedCallback`, and
+  `_bindStreaks` must bail out when `!this.isConnected`.
