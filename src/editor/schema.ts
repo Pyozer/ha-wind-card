@@ -107,6 +107,9 @@ export class EditorSchema {
         schema: booleans([
           'show_gust',
           'show_stats',
+          'show_gust_tile',
+          'show_direction_tile',
+          'show_max_tile',
           'show_beaufort',
           'show_history',
           'show_history_arrows',

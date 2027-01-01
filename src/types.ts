@@ -62,6 +62,9 @@ export interface LiveWindCardConfig extends CardActions {
 
   show_gust?: boolean;
   show_stats?: boolean;
+  show_gust_tile?: boolean;
+  show_direction_tile?: boolean;
+  show_max_tile?: boolean;
   show_beaufort?: boolean;
   show_history?: boolean;
   show_history_arrows?: boolean;

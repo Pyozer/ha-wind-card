@@ -84,6 +84,25 @@ describe('form data', () => {
     });
   });
 
+  it('writes individual tile toggles only when non-default', () => {
+    const config = fromFormData(
+      {
+        ...toFormData(CONFIG),
+        show_gust_tile: false,
+        show_direction_tile: false,
+        show_max_tile: false,
+      },
+      CONFIG,
+    );
+    expect(config).toEqual({
+      ...CONFIG,
+      show_gust_tile: false,
+      show_direction_tile: false,
+      show_max_tile: false,
+    });
+    expect(fromFormData(toFormData(config), config)).toEqual(config);
+  });
+
   it('turns the history window back into a number', () => {
     expect(fromFormData({ ...toFormData(CONFIG), history_hours: '24' }, CONFIG).history_hours).toBe(24);
     expect(

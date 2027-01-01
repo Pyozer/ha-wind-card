@@ -86,7 +86,10 @@ export const fr: Strings = {
       history_hours: "Fenêtre de l'historique affichée d'abord",
       history_windows: "Fenêtres d'historique proposées",
       show_gust: 'Rafales',
-      show_stats: 'Tuiles rafales, direction et maximum',
+      show_stats: 'Tuiles de statistiques',
+      show_gust_tile: 'Tuile rafales',
+      show_direction_tile: 'Tuile provenance',
+      show_max_tile: 'Tuile maximum',
       show_beaufort: 'Échelle de Beaufort',
       show_history: 'Historique',
       show_history_arrows: "Flèches de direction dans l'historique",
@@ -105,6 +108,8 @@ export const fr: Strings = {
       speed_entity: 'Un capteur, ou n’importe quelle entité dont on lit un attribut.',
       direction_entity: 'Des degrés (0 à 360) ou des lettres de la boussole, depuis l’état ou un attribut.',
       max_speed: 'Vitesse à laquelle l’arc du cadran est plein.',
+      show_gust: 'Arc du cadran, tuile et courbe de l’historique.',
+      show_stats: 'Affiche ou masque toutes les tuiles d’un coup.',
       show_rose:
         'Les directions d’où le vent est venu sur la fenêtre d’historique affichée, les vents les plus forts pesant le plus.',
       show_beam:

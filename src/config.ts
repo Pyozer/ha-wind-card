@@ -21,6 +21,9 @@ export const DEFAULTS = {
   history_hours: 12,
   show_gust: true,
   show_stats: true,
+  show_gust_tile: true,
+  show_direction_tile: true,
+  show_max_tile: true,
   show_beaufort: true,
   show_history: true,
   show_history_arrows: true,
@@ -53,6 +56,9 @@ const ENUMS: Record<string, readonly (string | number)[]> = {
 const BOOLEANS = [
   'show_gust',
   'show_stats',
+  'show_gust_tile',
+  'show_direction_tile',
+  'show_max_tile',
   'show_beaufort',
   'show_history',
   'show_history_arrows',
@@ -154,6 +160,9 @@ export interface Settings {
   historyHours: HistoryHours | null;
   showGust: boolean;
   showStats: boolean;
+  showGustTile: boolean;
+  showDirectionTile: boolean;
+  showMaxTile: boolean;
   showBeaufort: boolean;
   showHistory: boolean;
   showHistoryArrows: boolean;
@@ -163,10 +172,28 @@ export interface Settings {
   animations: boolean;
 }
 
+/** Which stat tiles the full layout actually shows. */
+export interface VisibleTiles {
+  gust: boolean;
+  direction: boolean;
+  max: boolean;
+  count: number;
+}
+
+export function visibleTiles(settings: Settings): VisibleTiles {
+  const hasHistory = settings.historyWindows.length > 0;
+  const gust = settings.showStats && settings.showGust && settings.showGustTile;
+  const direction = settings.showStats && settings.showDirectionTile;
+  const max = settings.showStats && settings.showMaxTile && hasHistory;
+  return { gust, direction, max, count: Number(gust) + Number(direction) + Number(max) };
+}
+
 /** Whether the card shows anything drawn from the recorder history. */
 export function needsHistory(settings: Settings): boolean {
   if (settings.historyWindows.length === 0) return false;
-  return settings.layout === 'compact' || settings.showHistory || settings.showStats || settings.showRose;
+  return (
+    settings.layout === 'compact' || settings.showHistory || settings.showRose || visibleTiles(settings).max
+  );
 }
 
 /** Languages that write the west `O` (Ouest, Oeste, Ovest). */
@@ -223,6 +250,9 @@ export function resolveSettings(
     historyHours: pickWindow(windows, config.history_hours ?? DEFAULTS.history_hours),
     showGust: config.show_gust ?? DEFAULTS.show_gust,
     showStats: config.show_stats ?? DEFAULTS.show_stats,
+    showGustTile: config.show_gust_tile ?? DEFAULTS.show_gust_tile,
+    showDirectionTile: config.show_direction_tile ?? DEFAULTS.show_direction_tile,
+    showMaxTile: config.show_max_tile ?? DEFAULTS.show_max_tile,
     showBeaufort: config.show_beaufort ?? DEFAULTS.show_beaufort,
     showHistory: config.show_history ?? DEFAULTS.show_history,
     showHistoryArrows: config.show_history_arrows ?? DEFAULTS.show_history_arrows,

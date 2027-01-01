@@ -229,6 +229,12 @@ const EXAMPLES: Record<string, LiveWindCardConfig> = {
     weather_entity: WEATHER,
     history_windows: [],
   },
+  'Selected tiles': {
+    type: 'custom:live-wind-card',
+    weather_entity: WEATHER,
+    show_direction_tile: false,
+    show_max_tile: false,
+  },
   Minimal: {
     type: 'custom:live-wind-card',
     weather_entity: WEATHER,

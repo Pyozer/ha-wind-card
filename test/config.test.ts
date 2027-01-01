@@ -8,6 +8,7 @@ import {
   resolveSettings,
   sortedWindows,
   validateConfig,
+  visibleTiles,
   watchedEntities,
 } from '../src/config';
 
@@ -45,6 +46,9 @@ describe('validateConfig', () => {
     expect(() => validateConfig({ type: 'x', show_gust: 'yes' })).toThrow(
       'Invalid "show_gust": "yes". Expected true or false.',
     );
+    expect(() => validateConfig({ type: 'x', show_gust_tile: 1 })).toThrow(/"show_gust_tile"/);
+    expect(() => validateConfig({ type: 'x', show_direction_tile: 'no' })).toThrow(/"show_direction_tile"/);
+    expect(() => validateConfig({ type: 'x', show_max_tile: 0 })).toThrow(/"show_max_tile"/);
     expect(() => validateConfig({ type: 'x', speed_entity: 12 })).toThrow(/"speed_entity"/);
     expect(() => validateConfig({ type: 'x', weather_entity: ['weather.a'] })).toThrow(/"weather_entity"/);
   });
@@ -160,6 +164,9 @@ describe('resolveSettings', () => {
       historyHours: 12,
       showGust: true,
       showStats: true,
+      showGustTile: true,
+      showDirectionTile: true,
+      showMaxTile: true,
       showBeaufort: true,
       showHistory: true,
       showHistoryArrows: true,
@@ -237,5 +244,66 @@ describe('resolveSettings', () => {
       arrow: 'from',
       colors: 'accent',
     });
+  });
+});
+
+describe('visibleTiles and needsHistory', () => {
+  it('toggles each tile independently and respects show_stats and show_gust', () => {
+    expect(visibleTiles(resolveSettings({ type: 'x' }, 'en'))).toEqual({
+      gust: true,
+      direction: true,
+      max: true,
+      count: 3,
+    });
+    expect(visibleTiles(resolveSettings({ type: 'x', show_gust: false }, 'en'))).toEqual({
+      gust: false,
+      direction: true,
+      max: true,
+      count: 2,
+    });
+    expect(visibleTiles(resolveSettings({ type: 'x', show_gust_tile: false }, 'en'))).toEqual({
+      gust: false,
+      direction: true,
+      max: true,
+      count: 2,
+    });
+    expect(
+      visibleTiles(resolveSettings({ type: 'x', show_direction_tile: false, show_max_tile: false }, 'en')),
+    ).toEqual({
+      gust: true,
+      direction: false,
+      max: false,
+      count: 1,
+    });
+    expect(visibleTiles(resolveSettings({ type: 'x', show_stats: false }, 'en'))).toEqual({
+      gust: false,
+      direction: false,
+      max: false,
+      count: 0,
+    });
+  });
+
+  it('hides the max tile and skips history when history_windows is empty', () => {
+    const empty = resolveSettings({ type: 'x', history_windows: [] }, 'en');
+    expect(visibleTiles(empty)).toEqual({ gust: true, direction: true, max: false, count: 2 });
+    expect(needsHistory(empty)).toBe(false);
+    expect(needsHistory(resolveSettings({ type: 'x', layout: 'compact', history_windows: [] }, 'en'))).toBe(
+      false,
+    );
+  });
+
+  it('only needs history when at least one history-backed element is enabled', () => {
+    expect(needsHistory(resolveSettings({ type: 'x' }, 'en'))).toBe(true);
+    expect(needsHistory(resolveSettings({ type: 'x', layout: 'compact' }, 'en'))).toBe(true);
+    expect(
+      needsHistory(
+        resolveSettings({ type: 'x', show_history: false, show_rose: false, show_max_tile: false }, 'en'),
+      ),
+    ).toBe(false);
+    expect(
+      needsHistory(
+        resolveSettings({ type: 'x', show_history: false, show_rose: false, show_max_tile: true }, 'en'),
+      ),
+    ).toBe(true);
   });
 });

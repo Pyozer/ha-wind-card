@@ -85,7 +85,10 @@ export const en = {
       history_hours: 'History window shown first',
       history_windows: 'History windows to offer',
       show_gust: 'Gusts',
-      show_stats: 'Gust, direction and maximum tiles',
+      show_stats: 'Stat tiles',
+      show_gust_tile: 'Gusts tile',
+      show_direction_tile: 'Direction tile',
+      show_max_tile: 'Maximum tile',
       show_beaufort: 'Beaufort scale',
       show_history: 'History',
       show_history_arrows: 'Direction arrows in the history',
@@ -104,6 +107,8 @@ export const en = {
       speed_entity: 'A sensor, or any entity with an attribute to read.',
       direction_entity: 'Degrees (0 to 360) or compass letters, from the state or an attribute.',
       max_speed: 'Speed at which the arc of the dial is full.',
+      show_gust: 'Arc of the dial, tile and chart line.',
+      show_stats: 'Show or hide all stat tiles at once.',
       show_rose:
         'The directions the wind came from over the history window shown, the strongest winds weighing the most.',
       show_beam:

@@ -44,7 +44,7 @@ sliders and presets for the wind, example configurations and a YAML editor. No H
 - **Beaufort force** in the center, in the header and on a 13-segment scale. The whole card takes
   the color of the current force, from calm grey-blue to violet for a hurricane.
 - **Tiles** for the gusts, the direction (letters, degrees and where it blows to) and the maximum
-  of the period (with the time it occurred).
+  of the period (with the time it occurred), each toggleable independently.
 - **History** from 3 hours to 3 days, with the gusts, a direction arrow per sample and a cursor
   that follows a finger or the pointer. You choose which windows the reader can switch between
   (3, 6, 12, 24 hours, 2 or 3 days; 3, 12 and 24 hours by default). Read from the recorder; the
@@ -144,7 +144,10 @@ All are `true` by default.
 | Option | Description |
 | --- | --- |
 | `show_gust` | The gusts: arc of the dial, tile, chart line. |
-| `show_stats` | The tiles: gusts, direction and maximum. |
+| `show_stats` | Master toggle for all stat tiles (gusts, direction and maximum). |
+| `show_gust_tile` | The gusts tile. |
+| `show_direction_tile` | The wind direction ("From") tile. |
+| `show_max_tile` | The maximum-of-the-period tile. |
 | `show_beaufort` | The Beaufort scale. |
 | `show_history` | The history chart. |
 | `show_history_arrows` | The direction arrows under the chart. |

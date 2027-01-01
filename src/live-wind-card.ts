@@ -11,7 +11,15 @@ import {
 import { classMap } from 'lit/directives/class-map.js';
 import { actionHandlers, isInteractive } from './actions';
 import { buildChart, PLOT_HEIGHT, sparkPaths, type ChartModel } from './chart';
-import { needsHistory, resolveSettings, validateConfig, watchedEntities, type Settings } from './config';
+import {
+  needsHistory,
+  resolveSettings,
+  validateConfig,
+  visibleTiles,
+  watchedEntities,
+  type Settings,
+  type VisibleTiles,
+} from './config';
 import { guessConfig } from './entities';
 import {
   buildSeries,
@@ -384,6 +392,7 @@ export class LiveWindCard extends LitElement {
 
   private _renderFull(view: WindView): TemplateResult {
     const s = this._settings!;
+    const tiles = visibleTiles(s);
     const hasHistory = s.historyHours !== null;
     const sub = this._subtitle();
     return html`
@@ -399,9 +408,9 @@ export class LiveWindCard extends LitElement {
       <div class="body">
         ${this._renderDial(view)}
         ${
-          s.showStats || s.showBeaufort
+          tiles.count > 0 || s.showBeaufort
             ? html`<div class="side">
-                ${s.showStats ? this._renderStats(view, (s.showGust ? 2 : 1) + (hasHistory ? 1 : 0)) : nothing}
+                ${tiles.count > 0 ? this._renderStats(view, tiles) : nothing}
                 ${s.showBeaufort ? this._renderScale(view) : nothing}
               </div>`
             : nothing
@@ -522,14 +531,13 @@ export class LiveWindCard extends LitElement {
 
   // --- Tiles and Beaufort scale ---
 
-  private _renderStats(view: WindView, count: number): TemplateResult {
-    const s = this._settings!;
+  private _renderStats(view: WindView, tiles: VisibleTiles): TemplateResult {
     const icon = (path: string) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>`;
     const period = this._activePeriod();
     return html`
-      <div class="stats" style="--tiles: ${count}">
+      <div class="stats" style="--tiles: ${tiles.count}">
         ${
-          s.showGust
+          tiles.gust
             ? html`<div class="stat">
                 <div class="label">${icon(mdiWeatherWindy)}${this._t('card.gust')}</div>
                 <div class="value">${this._withUnit(view.gust, view.unit)}</div>
@@ -543,17 +551,21 @@ export class LiveWindCard extends LitElement {
               </div>`
             : nothing
         }
-        <div class="stat">
-          <div class="label">${icon(mdiCompassOutline)}${this._t('card.origin')}</div>
-          <div class="value">
-            ${view.bearing === null ? '–' : html`${view.letters}<small>${Math.round(view.bearing)}°</small>`}
-          </div>
-          <div class="note">
-            ${view.bearing === null ? '–' : this._t('card.toward', { point: view.toward.toLowerCase() })}
-          </div>
-        </div>
         ${
-          period !== null
+          tiles.direction
+            ? html`<div class="stat">
+                <div class="label">${icon(mdiCompassOutline)}${this._t('card.origin')}</div>
+                <div class="value">
+                  ${view.bearing === null ? '–' : html`${view.letters}<small>${Math.round(view.bearing)}°</small>`}
+                </div>
+                <div class="note">
+                  ${view.bearing === null ? '–' : this._t('card.toward', { point: view.toward.toLowerCase() })}
+                </div>
+              </div>`
+            : nothing
+        }
+        ${
+          tiles.max && period !== null
             ? html`<div class="stat">
                 <div class="label">
                   ${icon(mdiTrendingUp)}${this._t('card.max', { period: windowLabel(this._t, period) })}
