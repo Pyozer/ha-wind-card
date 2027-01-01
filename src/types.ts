@@ -65,6 +65,7 @@ export interface LiveWindCardConfig extends CardActions {
   history_windows?: HistoryHours[];
 
   show_gust?: boolean;
+  /** @deprecated Kept for backward compatibility; use the per-tile options instead. */
   show_stats?: boolean;
   show_gust_tile?: boolean;
   show_direction_tile?: boolean;

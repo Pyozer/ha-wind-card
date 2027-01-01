@@ -147,7 +147,6 @@ All are `true` by default.
 | Option | Description |
 | --- | --- |
 | `show_gust` | The gusts: arc of the dial, tile, chart line. |
-| `show_stats` | Master toggle for all stat tiles (gusts, direction and maximum). |
 | `show_gust_tile` | The gusts tile. |
 | `show_direction_tile` | The wind direction ("From") tile. |
 | `show_max_tile` | The maximum-of-the-period tile. |
@@ -228,7 +227,9 @@ Only the dial:
 ```yaml
 type: custom:live-wind-card
 weather_entity: weather.home
-show_stats: false
+show_gust_tile: false
+show_direction_tile: false
+show_max_tile: false
 show_beaufort: false
 show_history: false
 ```

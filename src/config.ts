@@ -22,7 +22,6 @@ export const DEFAULTS = {
   layout: 'full',
   history_hours: 12,
   show_gust: true,
-  show_stats: true,
   show_gust_tile: true,
   show_direction_tile: true,
   show_max_tile: true,
@@ -176,7 +175,6 @@ export interface Settings {
   /** Window shown at first: always one of `historyWindows`, or `null` when none are offered. */
   historyHours: HistoryHours | null;
   showGust: boolean;
-  showStats: boolean;
   showGustTile: boolean;
   showDirectionTile: boolean;
   showMaxTile: boolean;
@@ -199,9 +197,9 @@ export interface VisibleTiles {
 
 export function visibleTiles(settings: Settings): VisibleTiles {
   const hasHistory = settings.historyWindows.length > 0;
-  const gust = settings.showStats && settings.showGust && settings.showGustTile;
-  const direction = settings.showStats && settings.showDirectionTile;
-  const max = settings.showStats && settings.showMaxTile && hasHistory;
+  const gust = settings.showGust && settings.showGustTile;
+  const direction = settings.showDirectionTile;
+  const max = settings.showMaxTile && hasHistory;
   return { gust, direction, max, count: Number(gust) + Number(direction) + Number(max) };
 }
 
@@ -255,6 +253,8 @@ export function resolveSettings(
   const windows = sortedWindows(config.history_windows);
   const unit = config.unit ?? DEFAULTS.unit;
   const letters = config.compass_letters ?? DEFAULTS.compass_letters;
+  // Legacy `show_stats: false` hides all three tiles unless overridden individually.
+  const legacyStats = config.show_stats ?? true;
   return {
     unit: unit === 'auto' ? (displayUnitOf(units.entity) ?? systemUnit(units.system)) : unit,
     arrow: config.arrow ?? DEFAULTS.arrow,
@@ -268,10 +268,9 @@ export function resolveSettings(
     historyWindows: windows,
     historyHours: pickWindow(windows, config.history_hours ?? DEFAULTS.history_hours),
     showGust: config.show_gust ?? DEFAULTS.show_gust,
-    showStats: config.show_stats ?? DEFAULTS.show_stats,
-    showGustTile: config.show_gust_tile ?? DEFAULTS.show_gust_tile,
-    showDirectionTile: config.show_direction_tile ?? DEFAULTS.show_direction_tile,
-    showMaxTile: config.show_max_tile ?? DEFAULTS.show_max_tile,
+    showGustTile: config.show_gust_tile ?? legacyStats,
+    showDirectionTile: config.show_direction_tile ?? legacyStats,
+    showMaxTile: config.show_max_tile ?? legacyStats,
     showBeaufort: config.show_beaufort ?? DEFAULTS.show_beaufort,
     showHistory: config.show_history ?? DEFAULTS.show_history,
     showHistoryArrows: config.show_history_arrows ?? DEFAULTS.show_history_arrows,

@@ -107,6 +107,23 @@ describe('form data', () => {
     expect(fromFormData(toFormData(config), config)).toEqual(config);
   });
 
+  it('migrates legacy show_stats: false to individual tile toggles when edited', () => {
+    const legacy: LiveWindCardConfig = { ...CONFIG, show_stats: false };
+    const data = toFormData(legacy);
+    expect(data).toMatchObject({
+      show_gust_tile: false,
+      show_direction_tile: false,
+      show_max_tile: false,
+    });
+    expect(data.show_stats).toBeUndefined();
+    expect(fromFormData(data, legacy)).toEqual({
+      ...CONFIG,
+      show_gust_tile: false,
+      show_direction_tile: false,
+      show_max_tile: false,
+    });
+  });
+
   it('turns the history window back into a number', () => {
     expect(fromFormData({ ...toFormData(CONFIG), history_hours: '24' }, CONFIG).history_hours).toBe(24);
     expect(

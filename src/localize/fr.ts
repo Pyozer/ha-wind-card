@@ -89,7 +89,6 @@ export const fr: Strings = {
       history_hours: "Fenêtre de l'historique affichée d'abord",
       history_windows: "Fenêtres d'historique proposées",
       show_gust: 'Rafales',
-      show_stats: 'Tuiles de statistiques',
       show_gust_tile: 'Tuile rafales',
       show_direction_tile: 'Tuile provenance',
       show_max_tile: 'Tuile maximum',
@@ -116,7 +115,6 @@ export const fr: Strings = {
         'Fait pivoter le cadran avec la boussole du téléphone lorsqu’elle est disponible (nécessite HTTPS ; toucher l’icône sur iOS). Reprend l’orientation fixe sur ordinateur.',
       max_speed: 'Vitesse à laquelle l’arc du cadran est plein.',
       show_gust: 'Arc du cadran, tuile et courbe de l’historique.',
-      show_stats: 'Affiche ou masque toutes les tuiles d’un coup.',
       show_rose:
         'Les directions d’où le vent est venu sur la fenêtre d’historique affichée, les vents les plus forts pesant le plus.',
       show_beam:

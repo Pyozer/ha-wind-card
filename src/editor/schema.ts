@@ -113,7 +113,6 @@ export class EditorSchema {
         icon: 'mdi:view-dashboard-outline',
         schema: booleans([
           'show_gust',
-          'show_stats',
           'show_gust_tile',
           'show_direction_tile',
           'show_max_tile',

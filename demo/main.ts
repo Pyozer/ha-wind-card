@@ -243,7 +243,9 @@ const EXAMPLES: Record<string, LiveWindCardConfig> = {
   Minimal: {
     type: 'custom:live-wind-card',
     weather_entity: WEATHER,
-    show_stats: false,
+    show_gust_tile: false,
+    show_direction_tile: false,
+    show_max_tile: false,
     show_beaufort: false,
     show_history: false,
   },

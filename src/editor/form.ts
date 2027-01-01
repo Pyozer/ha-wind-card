@@ -25,13 +25,19 @@ const FREE_KEYS = [
   'double_tap_action',
 ] as const;
 
-const FORM_KEYS = new Set<string>([...DEFAULT_KEYS, ...FREE_KEYS, 'history_windows']);
+const TILE_KEYS = ['show_gust_tile', 'show_direction_tile', 'show_max_tile'] as const;
+
+const FORM_KEYS = new Set<string>([...DEFAULT_KEYS, ...FREE_KEYS, 'history_windows', 'show_stats']);
 
 /** The `select` of the history window deals in strings. */
 const NUMERIC_SELECTS = new Set<string>(['history_hours']);
 
 export function toFormData(config: LiveWindCardConfig): Record<string, unknown> {
   const data: Record<string, unknown> = { ...config };
+  delete data.show_stats;
+  if (config.show_stats === false) {
+    for (const key of TILE_KEYS) data[key] ??= false;
+  }
   for (const key of DEFAULT_KEYS) data[key] ??= DEFAULTS[key];
   for (const key of NUMERIC_SELECTS) data[key] = String(data[key]);
   // The windows to offer, as the strings the multiple `select` deals in.

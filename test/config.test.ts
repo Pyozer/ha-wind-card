@@ -174,7 +174,6 @@ describe('resolveSettings', () => {
       historyWindows: [3, 12, 24],
       historyHours: 12,
       showGust: true,
-      showStats: true,
       showGustTile: true,
       showDirectionTile: true,
       showMaxTile: true,
@@ -299,6 +298,14 @@ describe('visibleTiles and needsHistory', () => {
       direction: false,
       max: false,
       count: 0,
+    });
+    expect(
+      visibleTiles(resolveSettings({ type: 'x', show_stats: false, show_gust_tile: true }, 'en')),
+    ).toEqual({
+      gust: true,
+      direction: false,
+      max: false,
+      count: 1,
     });
   });
 
