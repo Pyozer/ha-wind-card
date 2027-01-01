@@ -323,6 +323,7 @@ export class LiveWindCard extends LitElement {
   }
 
   private _stopCompass(): void {
+    if (!this._compass && this._compassState === IDLE_COMPASS) return;
     this._compass?.stop();
     this._compass = undefined;
     this._compassState = IDLE_COMPASS;

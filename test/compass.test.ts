@@ -154,6 +154,15 @@ describe('DeviceCompass', () => {
     fire('deviceorientationabsolute', { alpha: 180 });
     expect(onChange).toHaveBeenLastCalledWith({ heading: 180, canToggle: true, active: true });
     c.stop();
+
+    // Toggling before any compass event arrives does not emit redundant identical snapshots.
+    const onIdle = vi.fn<(s: CompassSnapshot) => void>();
+    const idle = new DeviceCompass(onIdle);
+    idle.start();
+    await idle.toggle();
+    await idle.toggle();
+    expect(onIdle).not.toHaveBeenCalled();
+    idle.stop();
   });
 
   it('handles iOS permission prompt, live/fixed toggle, and denial', async () => {
@@ -164,7 +173,13 @@ describe('DeviceCompass', () => {
     const onChange = vi.fn<(s: CompassSnapshot) => void>();
     const c = new DeviceCompass(onChange);
     expect(c.start()).toBe('prompt');
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith({ heading: null, canToggle: true, active: false });
+
+    // Calling start() again while awaiting permission must be a no-op (prevents Lit render loops).
+    expect(c.start()).toBe('prompt');
+    expect(c.start()).toBe('prompt');
+    expect(onChange).toHaveBeenCalledTimes(1);
 
     // Tap to enable -> requests permission and activates immediately.
     await c.toggle();

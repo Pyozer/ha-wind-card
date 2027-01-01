@@ -85,13 +85,14 @@ export class DeviceCompass {
   private smoothed: number | null = null;
   private emitted: number | null = null;
   private lastEmit = 0;
+  private lastSnapshot: CompassSnapshot = IDLE_COMPASS;
 
   constructor(private readonly onChange: (snapshot: CompassSnapshot) => void) {}
 
   start(): CompassStartState {
     if (this.denied) return 'unsupported';
-    if (this.paused) return 'listening';
-    if (this.listening) return 'listening';
+    if (this.paused || this.listening) return 'listening';
+    if (this.prompt) return 'prompt';
     if (
       typeof window === 'undefined' ||
       window.isSecureContext === false ||
@@ -169,6 +170,7 @@ export class DeviceCompass {
     this.prompt = false;
     this.paused = false;
     this.denied = false;
+    this.lastSnapshot = IDLE_COMPASS;
   }
 
   private detach(): void {
@@ -191,11 +193,20 @@ export class DeviceCompass {
   }
 
   private emit(): void {
-    this.onChange({
+    const next: CompassSnapshot = {
       heading: this.emitted,
       canToggle: !this.denied && (this.prompt || this.hasCompass),
       active: this.listening && this.hasCompass,
-    });
+    };
+    if (
+      next.heading === this.lastSnapshot.heading &&
+      next.canToggle === this.lastSnapshot.canToggle &&
+      next.active === this.lastSnapshot.active
+    ) {
+      return;
+    }
+    this.lastSnapshot = next;
+    this.onChange(next);
   }
 
   private onAbsolute = (ev: CompassEventLike): void => {
