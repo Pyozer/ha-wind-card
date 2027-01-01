@@ -229,6 +229,11 @@ const EXAMPLES: Record<string, LiveWindCardConfig> = {
     weather_entity: WEATHER,
     history_windows: [],
   },
+  'Rotated compass': {
+    type: 'custom:live-wind-card',
+    weather_entity: WEATHER,
+    compass_orientation: 140,
+  },
   'Selected tiles': {
     type: 'custom:live-wind-card',
     weather_entity: WEATHER,

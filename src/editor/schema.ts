@@ -89,12 +89,19 @@ export class EditorSchema {
           grid([text('name'), text('subtitle')]),
           grid([this.select('unit', UNITS), this.select('arrow', ARROWS)]),
           grid([this.select('compass_letters', COMPASS_OPTIONS), this.select('colors', COLOR_MODES)]),
+          grid([
+            {
+              name: 'compass_orientation',
+              selector: { number: { min: 0, max: 359, step: 1, mode: 'box', unit_of_measurement: '°' } },
+            },
+            {
+              name: 'max_speed',
+              selector: { number: { min: 10, max: 300, step: 5, mode: 'box', unit_of_measurement: 'km/h' } },
+            },
+          ]),
+          { name: 'compass_auto', selector: { boolean: {} } },
           grid([this.select('layout', LAYOUTS), this.select('history_hours', HISTORY_WINDOWS)]),
           this.select('history_windows', HISTORY_WINDOWS, true),
-          {
-            name: 'max_speed',
-            selector: { number: { min: 10, max: 300, step: 5, mode: 'box', unit_of_measurement: 'km/h' } },
-          },
           this.languages(),
         ],
       },

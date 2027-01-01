@@ -201,6 +201,11 @@ export const cardStyles = css`
     stroke-width: 1.8;
   }
 
+  .dial-compass {
+    transform-origin: 120px 120px;
+    transition: transform 0.8s var(--lwc-ease);
+  }
+
   .dial-letter {
     fill: var(--lwc-muted);
     font-size: 11.5px;
@@ -212,6 +217,58 @@ export const cardStyles = css`
     stroke: var(--lwc-fill);
     stroke-width: 3px;
     stroke-linejoin: round;
+    transition: transform 0.8s var(--lwc-ease);
+  }
+
+  .live-compass .dial-compass,
+  .live-compass .dial-letter,
+  .live-compass .ptr,
+  .live-compass .carrow {
+    transition-duration: 0.15s;
+    transition-timing-function: linear;
+  }
+
+  .compass-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: var(--lwc-fill-strong);
+    color: var(--lwc-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .compass-btn:hover {
+    color: var(--lwc-text);
+  }
+
+  .compass-btn:focus-visible {
+    outline: 2px solid var(--lwc-accent);
+  }
+
+  .compass-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .mini .compass-btn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mini .compass-btn svg {
+    width: 13px;
+    height: 13px;
   }
 
   .petal {
@@ -604,6 +661,7 @@ export const cardStyles = css`
   }
 
   .mini {
+    position: relative;
     width: 84px;
     height: 84px;
     flex: none;

@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
         branches: 67,
         functions: 67,
         lines: 69,
-        'src/{actions,chart,config,entities,history,reading,rose,streak-canvas,streaks,view,wind}.ts': {
+        'src/{actions,chart,compass,config,entities,history,reading,rose,streak-canvas,streaks,view,wind}.ts': {
           lines: 98,
           functions: 98,
         },

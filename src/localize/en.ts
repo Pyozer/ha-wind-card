@@ -14,6 +14,7 @@ export const en = {
     at_time: 'at {time}',
     gusts_up_to: 'gusts {value}',
     gust_short: 'gust',
+    enable_compass: 'Enable device compass',
     beaufort_scale: 'Beaufort scale',
     history: 'History',
     speed: 'Speed',
@@ -79,6 +80,8 @@ export const en = {
       unit: 'Unit',
       arrow: 'Arrow',
       compass_letters: 'Compass letters',
+      compass_orientation: 'Compass orientation (°)',
+      compass_auto: 'Auto-orient with device compass',
       colors: 'Colors',
       max_speed: 'Full dial speed (km/h)',
       layout: 'Layout',
@@ -106,6 +109,10 @@ export const en = {
         'Gives the speed, the gusts and the direction at once, from its wind attributes. The dedicated entities below win over it.',
       speed_entity: 'A sensor, or any entity with an attribute to read.',
       direction_entity: 'Degrees (0 to 360) or compass letters, from the state or an attribute.',
+      compass_orientation:
+        'Bearing placed at the top of the dial (0° = North, 90° = East, 180° = South, 270° = West) to align the compass with your house.',
+      compass_auto:
+        'Rotates the dial with your phone’s compass when available (requires HTTPS; tap the dial icon on iOS). Falls back to the fixed orientation on desktop.',
       max_speed: 'Speed at which the arc of the dial is full.',
       show_gust: 'Arc of the dial, tile and chart line.',
       show_stats: 'Show or hide all stat tiles at once.',

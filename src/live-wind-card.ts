@@ -11,6 +11,7 @@ import {
 import { classMap } from 'lit/directives/class-map.js';
 import { actionHandlers, isInteractive } from './actions';
 import { buildChart, PLOT_HEIGHT, sparkPaths, type ChartModel } from './chart';
+import { DeviceCompass } from './compass';
 import {
   needsHistory,
   resolveSettings,
@@ -96,6 +97,8 @@ export class LiveWindCard extends LitElement {
     _scrub: { state: true },
     _chartWidth: { state: true },
     _now: { state: true },
+    _deviceHeading: { state: true },
+    _compassPrompt: { state: true },
   };
 
   declare hass?: HomeAssistant;
@@ -108,6 +111,10 @@ export class LiveWindCard extends LitElement {
   declare _scrub: number | null;
   declare _chartWidth: number;
   declare _now: number;
+  /** Live heading from the device's compass when `compass_auto` is on, `null` otherwise. */
+  declare _deviceHeading: number | null;
+  /** True on iOS when `compass_auto` needs a tap to request compass permission. */
+  declare _compassPrompt: boolean;
 
   private _uid = `lwc${++instances}`;
   private _sources: WindSources = {};
@@ -118,12 +125,15 @@ export class LiveWindCard extends LitElement {
   private _handlers?: Handlers;
   private _streaks?: StreakCanvas;
   private _streakCanvas?: HTMLCanvasElement;
+  private _compass?: DeviceCompass;
+  private _compassDenied = false;
   private _visible = true;
   private _resize?: ResizeObserver;
   private _intersection?: IntersectionObserver;
   private _historyTimer?: number;
   private _tickTimer?: number;
-  /** Continuous angles of the pointer and of the compact arrow (they may go beyond 360°). */
+  /** Continuous angles of the compass, pointer and compact arrow (they may go beyond 360°). */
+  private _compassRot = 0;
   private _rot = 0;
   private _arrowRot = 0;
 
@@ -132,6 +142,8 @@ export class LiveWindCard extends LitElement {
     this._scrub = null;
     this._chartWidth = 0;
     this._now = Date.now();
+    this._deviceHeading = null;
+    this._compassPrompt = false;
   }
 
   static getConfigElement(): HTMLElement {
@@ -151,6 +163,8 @@ export class LiveWindCard extends LitElement {
     this._period = undefined;
     this._scrub = null;
     this._handlers = undefined;
+    this._compassDenied = false;
+    this._stopCompass();
     this._stopHistory();
   }
 
@@ -175,10 +189,12 @@ export class LiveWindCard extends LitElement {
       if (!entries.length) return;
       this._visible = entries[entries.length - 1].isIntersecting;
       this._streaks?.setVisible(this._visible);
+      this._compass?.setVisible(this._visible);
     });
     this._intersection.observe(this);
     this._tickTimer = window.setInterval(() => (this._now = Date.now()), TICK_MS);
     this._startHistory();
+    this._syncCompass();
     this._bindStreaks();
   }
 
@@ -193,6 +209,7 @@ export class LiveWindCard extends LitElement {
     this._streaks?.destroy();
     this._streaks = undefined;
     this._streakCanvas = undefined;
+    this._stopCompass();
     this._stopHistory();
   }
 
@@ -264,12 +281,14 @@ export class LiveWindCard extends LitElement {
       system: this.hass.config?.unit_system?.wind_speed,
     });
     this._reading = readWind(this.hass.states, this._sources);
+    const heading = this._heading();
+    this._compassRot = nextRotation(this._compassRot, heading);
     const { direction } = this._reading;
     if (direction !== null) {
-      this._rot = nextRotation(this._rot, direction);
+      this._rot = nextRotation(this._rot, direction - heading);
       this._arrowRot = nextRotation(
         this._arrowRot,
-        this._settings.arrow === 'to' ? oppositeBearing(direction) : direction,
+        (this._settings.arrow === 'to' ? oppositeBearing(direction) : direction) - heading,
       );
     }
   }
@@ -281,8 +300,54 @@ export class LiveWindCard extends LitElement {
   protected override updated(): void {
     this.toggleAttribute('dark', !!this.hass?.themes?.darkMode);
     this._startHistory();
+    this._syncCompass();
     this._bindStreaks();
   }
+
+  // --- Device compass ---------------------------------------------------------------------------
+
+  /** Effective bearing placed at the top of the dial (device compass when active, else configured). */
+  private _heading(): number {
+    if (!this._settings) return 0;
+    return this._settings.compassAuto && this._deviceHeading !== null
+      ? this._deviceHeading
+      : this._settings.compassOrientation;
+  }
+
+  private _isLiveCompass(): boolean {
+    return !!this._settings?.compassAuto && this._deviceHeading !== null;
+  }
+
+  private _syncCompass(): void {
+    if (!this.isConnected || !this._settings?.compassAuto || this._compassDenied) {
+      this._stopCompass();
+      return;
+    }
+    if (this._compass) return;
+    this._compass = new DeviceCompass((heading) => {
+      this._deviceHeading = heading;
+    });
+    this._compass.setVisible(this._visible);
+    this._compassPrompt = this._compass.start() === 'prompt';
+  }
+
+  private _stopCompass(): void {
+    this._compass?.stop();
+    this._compass = undefined;
+    this._deviceHeading = null;
+    this._compassPrompt = false;
+  }
+
+  private _enableCompass = async (ev: Event): Promise<void> => {
+    ev.stopPropagation();
+    if (!this._compass) return;
+    const granted = await this._compass.requestPermission();
+    this._compassPrompt = false;
+    if (!granted) {
+      this._compassDenied = true;
+      this._stopCompass();
+    }
+  };
 
   /** Creates the streak animation on the canvas of the dial, and feeds it the wind. */
   private _bindStreaks(): void {
@@ -297,7 +362,7 @@ export class LiveWindCard extends LitElement {
     const view = this._view();
     if (this._streaks && view) {
       this._streaks.update({
-        from: view.bearing ?? 0,
+        from: (view.bearing ?? 0) - this._heading(),
         speed: this._reading.speed ?? 0,
         // The canvas cannot read a CSS variable: ask for the resolved color.
         color: this._cssColor(view.color),
@@ -438,22 +503,24 @@ export class LiveWindCard extends LitElement {
     const letters = cardinalLetters(s.letters);
     const hidden = view.bearing === null;
     return html`
-      <div class="dial">
+      <div class=${classMap({ dial: true, 'live-compass': this._isLiveCompass() })}>
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
           <circle class="dial-disc" cx="120" cy="120" r="118" />
-          ${s.showRose && s.historyHours !== null && view.available ? this._renderRose() : nothing}
-          ${TICKS.map(
-            (t) =>
-              svg`<line class="dial-tick ${t.major ? 'major' : ''}" x1=${t.from.x} y1=${t.from.y} x2=${t.to.x} y2=${t.to.y} />`,
-          )}
-          ${letters.map((letter, i) => {
-            const p = dialPoint(93, i * 90);
-            return svg`<text class="dial-letter ${i === 0 ? 'north' : ''}" x=${p.x} y=${p.y}>${letter}</text>`;
-          })}
-          ${[45, 135, 225, 315].map((a) => {
-            const p = dialPoint(93, a);
-            return svg`<circle class="dial-dot" cx=${p.x} cy=${p.y} r="1.6" />`;
-          })}
+          <g class="dial-compass" style="transform: rotate(${-this._compassRot}deg)">
+            ${s.showRose && s.historyHours !== null && view.available ? this._renderRose() : nothing}
+            ${TICKS.map(
+              (t) =>
+                svg`<line class="dial-tick ${t.major ? 'major' : ''}" x1=${t.from.x} y1=${t.from.y} x2=${t.to.x} y2=${t.to.y} />`,
+            )}
+            ${letters.map((letter, i) => {
+              const p = dialPoint(93, i * 90);
+              return svg`<text class="dial-letter ${i === 0 ? 'north' : ''}" x=${p.x} y=${p.y} style="transform-origin:${p.x}px ${p.y}px;transform:rotate(${this._compassRot}deg)">${letter}</text>`;
+            })}
+            ${[45, 135, 225, 315].map((a) => {
+              const p = dialPoint(93, a);
+              return svg`<circle class="dial-dot" cx=${p.x} cy=${p.y} r="1.6" />`;
+            })}
+          </g>
           <circle class="arc-track" cx="120" cy="120" r="76" stroke-width="7" />
           <circle
             class="arc-gust"
@@ -493,8 +560,25 @@ export class LiveWindCard extends LitElement {
           ${view.available ? html`<div class="unit">${view.unit}</div>` : nothing}
           <div class="bname">${view.caption}</div>
         </div>
+        ${this._renderCompassButton()}
       </div>
     `;
+  }
+
+  /** Button shown only on iOS when `compass_auto` needs a tap to grant sensor permission. */
+  private _renderCompassButton(): TemplateResult | typeof nothing {
+    if (!this._compassPrompt) return nothing;
+    const stop = (ev: Event) => ev.stopPropagation();
+    return html`<button
+      class="compass-btn"
+      type="button"
+      aria-label=${this._t('card.enable_compass')}
+      title=${this._t('card.enable_compass')}
+      @pointerdown=${stop}
+      @click=${this._enableCompass}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${mdiCompassOutline} /></svg>
+    </button>`;
   }
 
   /** The wind rose of the window shown: a petal per direction, the current one stronger. */
@@ -673,6 +757,7 @@ export class LiveWindCard extends LitElement {
       showArrows: s.showHistoryArrows,
       colors: s.colors,
       arrow: s.arrow,
+      orientation: this._heading(),
       accent: 'var(--lwc-accent)',
       formatSpeed: (kmh) => formatSpeed(kmh, s.unit, language),
       formatTime: (t) => time.format(t),
@@ -810,7 +895,7 @@ export class LiveWindCard extends LitElement {
         : [];
     const id = `${this._uid}-s`;
     return html`
-      <div class="mini">
+      <div class=${classMap({ mini: true, 'live-compass': this._isLiveCompass() })}>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="dial-disc" cx="50" cy="50" r="48" />
           <circle class="arc-track" cx="50" cy="50" r="36" stroke-width="5" />
@@ -838,6 +923,7 @@ export class LiveWindCard extends LitElement {
             <path d=${BIG_ARROW_PATH} />
           </g>
         </svg>
+        ${this._renderCompassButton()}
       </div>
       <div class="cmain">
         <div class="ct">${[this._title(), point].filter(Boolean).join(' · ')}</div>

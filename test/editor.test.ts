@@ -84,13 +84,15 @@ describe('form data', () => {
     });
   });
 
-  it('writes individual tile toggles only when non-default', () => {
+  it('writes individual tile toggles and compass orientation only when non-default', () => {
     const config = fromFormData(
       {
         ...toFormData(CONFIG),
         show_gust_tile: false,
         show_direction_tile: false,
         show_max_tile: false,
+        compass_orientation: 140,
+        compass_auto: true,
       },
       CONFIG,
     );
@@ -99,6 +101,8 @@ describe('form data', () => {
       show_gust_tile: false,
       show_direction_tile: false,
       show_max_tile: false,
+      compass_orientation: 140,
+      compass_auto: true,
     });
     expect(fromFormData(toFormData(config), config)).toEqual(config);
   });

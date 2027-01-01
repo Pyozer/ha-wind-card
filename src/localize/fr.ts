@@ -15,6 +15,7 @@ export const fr: Strings = {
     at_time: 'à {time}',
     gusts_up_to: 'rafales {value}',
     gust_short: 'raf.',
+    enable_compass: 'Activer la boussole de l’appareil',
     beaufort_scale: 'Échelle de Beaufort',
     history: 'Historique',
     speed: 'Vitesse',
@@ -80,6 +81,8 @@ export const fr: Strings = {
       unit: 'Unité',
       arrow: 'Flèche',
       compass_letters: 'Lettres de la boussole',
+      compass_orientation: 'Orientation de la boussole (°)',
+      compass_auto: 'Orientation auto (boussole du téléphone)',
       colors: 'Couleurs',
       max_speed: 'Vitesse du cadran plein (km/h)',
       layout: 'Disposition',
@@ -107,6 +110,10 @@ export const fr: Strings = {
         'Donne la vitesse, les rafales et la direction d’un coup, depuis ses attributs de vent. Les entités dédiées ci-dessous sont prioritaires.',
       speed_entity: 'Un capteur, ou n’importe quelle entité dont on lit un attribut.',
       direction_entity: 'Des degrés (0 à 360) ou des lettres de la boussole, depuis l’état ou un attribut.',
+      compass_orientation:
+        'Cap placé en haut du cadran (0° = Nord, 90° = Est, 180° = Sud, 270° = Ouest) pour aligner la boussole sur la maison.',
+      compass_auto:
+        'Fait pivoter le cadran avec la boussole du téléphone lorsqu’elle est disponible (nécessite HTTPS ; toucher l’icône sur iOS). Reprend l’orientation fixe sur ordinateur.',
       max_speed: 'Vitesse à laquelle l’arc du cadran est plein.',
       show_gust: 'Arc du cadran, tuile et courbe de l’historique.',
       show_stats: 'Affiche ou masque toutes les tuiles d’un coup.',

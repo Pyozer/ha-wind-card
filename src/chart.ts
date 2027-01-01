@@ -1,6 +1,14 @@
 import type { WindPoint } from './history';
 import type { ArrowMode, ColorMode } from './types';
-import { BEAUFORT_COLORS, BEAUFORT_LOWER, beaufortForce, niceMax, oppositeBearing, windColor } from './wind';
+import {
+  BEAUFORT_COLORS,
+  BEAUFORT_LOWER,
+  beaufortForce,
+  niceMax,
+  normalizeDegrees,
+  oppositeBearing,
+  windColor,
+} from './wind';
 
 /**
  * Geometry of the history chart: paths, gradient, axis, direction arrows and time labels, as plain
@@ -100,6 +108,8 @@ export interface ChartInput {
   showArrows: boolean;
   colors: ColorMode;
   arrow: ArrowMode;
+  /** Compass heading (degrees) placed at the top, so arrows align with a rotated dial. */
+  orientation?: number;
   /** Plain CSS color used instead of the force colors in `accent` mode. */
   accent: string;
   /** A speed (km/h) as text in the display unit, without its unit. */
@@ -187,7 +197,7 @@ export function buildChart(input: ChartInput): ChartModel {
         arrows.push({
           x: px,
           y: PLOT_HEIGHT + 14,
-          angle: arrow === 'to' ? oppositeBearing(p.d) : p.d,
+          angle: normalizeDegrees((arrow === 'to' ? oppositeBearing(p.d) : p.d) - (input.orientation ?? 0)),
           color: windColor(p.s ?? 0, colors, accent),
         });
       }

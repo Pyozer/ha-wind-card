@@ -36,7 +36,8 @@ sliders and presets for the wind, example configurations and a YAML editor. No H
 
 - **Compass dial** with a pointer sitting half outside the ring, an arc for the speed (the gusts in
   a lighter shade), and animated **wind streaks** that cross the dial in the direction the wind
-  blows: the stronger the wind, the more numerous and faster they are.
+  blows: the stronger the wind, the more numerous and faster they are. The dial can be rotated to
+  match your house orientation, or auto-oriented from your phone's compass.
 - **Wind rose** over the history window shown: a petal per direction, as long as the wind from
   there was strong, colored by its average force. A gale from the west in the morning and a breeze
   from the north in the afternoon both show, in proportion. It follows the window you pick (3 hours
@@ -131,6 +132,8 @@ out; without a direction, the pointer and the arrows are hidden.
 | `unit` | `auto` | `auto` (the unit of the speed entity), `kmh`, `ms`, `kn`, `mph` or `bft`. |
 | `arrow` | `to` | `to`: the arrow shows where the wind blows to. `from`: where it comes from. |
 | `compass_letters` | `auto` | `auto` (follows the language), `NESO` (French, Spanish, Italian, Portuguese) or `NESW`. |
+| `compass_orientation` | `0` | Bearing in degrees (`0`–`359`) placed at the top of the dial (`0` = North, `90` = East, `180` = South, `270` = West), to align the compass with your house. |
+| `compass_auto` | `false` | Auto-rotates the dial using your phone's compass when available (requires HTTPS; tap the dial icon on iOS). Falls back to `compass_orientation` on desktop. |
 | `colors` | `beaufort` | `beaufort` (color of the force) or `accent` (the theme's primary color). |
 | `max_speed` | `100` | Speed (km/h) at which the arc of the dial is full. |
 | `history_windows` | `[3, 12, 24]` | The windows the reader can switch between, among `3`, `6`, `12`, `24`, `48` and `72` hours (the last two are shown as 2 and 3 days). A single one hides the switch; an empty list (`[]`) hides all history-based elements (chart, wind rose, max tile and compact sparkline). |
@@ -209,6 +212,15 @@ type: custom:live-wind-card
 weather_entity: weather.home
 show_rose: false
 show_beam: true
+```
+
+Align the compass with a house facade facing 140° (southeast), with live phone compass on mobile:
+
+```yaml
+type: custom:live-wind-card
+weather_entity: weather.home
+compass_orientation: 140
+compass_auto: true
 ```
 
 Only the dial:

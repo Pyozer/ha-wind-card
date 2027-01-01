@@ -34,15 +34,24 @@ describe('validateConfig', () => {
   });
 
   it('coerces what a form or hand-written YAML may give as text', () => {
-    expect(validateConfig({ type: 'x', history_hours: '24', max_speed: '60' })).toMatchObject({
+    expect(
+      validateConfig({ type: 'x', history_hours: '24', max_speed: '60', compass_orientation: '140' }),
+    ).toMatchObject({
       history_hours: 24,
       max_speed: 60,
+      compass_orientation: 140,
     });
+    expect(validateConfig({ type: 'x', compass_orientation: -90 }).compass_orientation).toBe(270);
+    expect(validateConfig({ type: 'x', compass_orientation: 360 }).compass_orientation).toBe(0);
   });
 
-  it('checks the full-dial speed, the toggles and the entities', () => {
+  it('checks the full-dial speed, compass orientation, toggles and entities', () => {
     expect(() => validateConfig({ type: 'x', max_speed: 5 })).toThrow(/"max_speed"/);
     expect(() => validateConfig({ type: 'x', max_speed: 'fast' })).toThrow(/"max_speed"/);
+    expect(() => validateConfig({ type: 'x', compass_orientation: 'north' })).toThrow(
+      /"compass_orientation"/,
+    );
+    expect(() => validateConfig({ type: 'x', compass_auto: 'yes' })).toThrow(/"compass_auto"/);
     expect(() => validateConfig({ type: 'x', show_gust: 'yes' })).toThrow(
       'Invalid "show_gust": "yes". Expected true or false.',
     );
@@ -157,6 +166,8 @@ describe('resolveSettings', () => {
       unit: 'kmh',
       arrow: 'to',
       letters: 'NESW',
+      compassOrientation: 0,
+      compassAuto: false,
       colors: 'beaufort',
       maxSpeed: 100,
       layout: 'full',
@@ -244,6 +255,14 @@ describe('resolveSettings', () => {
       arrow: 'from',
       colors: 'accent',
     });
+  });
+
+  it('normalizes compass orientation and resolves compass_auto', () => {
+    expect(resolveSettings({ type: 'x', compass_orientation: 140, compass_auto: true }, 'en')).toMatchObject({
+      compassOrientation: 140,
+      compassAuto: true,
+    });
+    expect(resolveSettings({ type: 'x', compass_orientation: 400 }, 'en').compassOrientation).toBe(40);
   });
 });
 

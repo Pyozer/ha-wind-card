@@ -57,6 +57,7 @@ hass + config ─► reading.ts ─► view.ts ─┐
 | `src/history.ts` | Recorder history: `fetchHistory` (`history/history_during_period`, compressed states), `buildSeries` (5-minute grid, last state at or before each time), windows (3 to 72 h), `historyRefreshMs`, peaks, `withLive` (ends the curve on the current reading). |
 | `src/chart.ts` | Geometry of the history chart as data: monotone curve, runs cut at missing data, gradient stops, axis, direction arrows, time labels, `indexAt`; `sparkPaths` for the compact layout. |
 | `src/streaks.ts` | The wind streaks: pure simulation (`stepParticle`, `particleCount`…) and `StreakCanvas`, which draws it on its own animation frames. |
+| `src/compass.ts` | Device compass heading (`headingFromEvent`, `smoothHeading`, `DeviceCompass`) for optional live phone compass rotation. |
 | `src/rose.ts` | The wind rose of a history window: `computeRose` (16 sectors, each sample weighing its speed, the calm left out) and `petalPath` (the geometry of a petal). |
 | `src/view.ts` | `buildView`: the reading and the settings as the values the card shows (texts, colors, arcs, angles). |
 | `src/entities.ts` | Entity kinds for the editor's pickers, and `guessConfig` (the stub config when adding the card). |
@@ -98,7 +99,7 @@ Design rules:
 Every change or new feature must be **testable and tested**:
 
 - Add or extend tests in `test/` (`*.test.ts`), one file per module: `actions`, `wind`, `reading`,
-  `history`, `chart`, `rose`, `streaks`, `streak-canvas`, `config`, `entities`, `view`, `localize`,
+  `history`, `chart`, `rose`, `compass`, `streaks`, `streak-canvas`, `config`, `entities`, `view`, `localize`,
   `editor`, `release-notes`. Create a new file when a new module appears.
 - Design for testing: extract logic into an exported pure function instead of leaving it in the
   component.

@@ -126,6 +126,8 @@ describe('buildChart', () => {
     expect(to.arrows.every((a) => a.angle === 100)).toBe(true);
     const from = buildChart(input(series(values, 8, 280), { arrow: 'from' }));
     expect(from.arrows.every((a) => a.angle === 280)).toBe(true);
+    const rotated = buildChart(input(series(values, 8, 280), { orientation: 140 }));
+    expect(rotated.arrows.every((a) => a.angle === 320)).toBe(true);
     expect(buildChart(input(series(values), { showArrows: false })).arrows).toEqual([]);
     expect(buildChart(input(series(values, 8, null))).arrows).toEqual([]);
     expect(buildChart(input(series(values), { showArrows: false })).height).toBeLessThan(to.height);

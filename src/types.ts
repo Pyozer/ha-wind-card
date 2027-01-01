@@ -51,6 +51,10 @@ export interface LiveWindCardConfig extends CardActions {
   arrow?: ArrowMode;
   /** Letters of the compass; `auto` follows the language. */
   compass_letters?: 'auto' | CompassLetters;
+  /** Bearing (degrees, 0–359) placed at the top of the dial to align it with a house or view. */
+  compass_orientation?: number;
+  /** Auto-rotate the dial using the device's compass when available (falls back to `compass_orientation`). */
+  compass_auto?: boolean;
   colors?: ColorMode;
   /** Speed (km/h) at which the arc of the dial is full. */
   max_speed?: number;

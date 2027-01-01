@@ -8,13 +8,15 @@ import type {
   LiveWindCardConfig,
   SpeedUnit,
 } from './types';
-import { displayUnitOf, systemUnit } from './wind';
+import { displayUnitOf, normalizeDegrees, systemUnit } from './wind';
 
 /** Default value of every option of the card. */
 export const DEFAULTS = {
   unit: 'auto',
   arrow: 'to',
   compass_letters: 'auto',
+  compass_orientation: 0,
+  compass_auto: false,
   colors: 'beaufort',
   max_speed: 100,
   layout: 'full',
@@ -54,6 +56,7 @@ const ENUMS: Record<string, readonly (string | number)[]> = {
 };
 
 const BOOLEANS = [
+  'compass_auto',
   'show_gust',
   'show_stats',
   'show_gust_tile',
@@ -89,6 +92,16 @@ export function validateConfig(input: unknown): LiveWindCardConfig {
       );
     }
     config[key] = value;
+  }
+
+  if (config.compass_orientation !== undefined && config.compass_orientation !== null) {
+    const orientation = Number(config.compass_orientation);
+    if (!Number.isFinite(orientation)) {
+      throw new Error(
+        `Invalid "compass_orientation": ${JSON.stringify(config.compass_orientation)}. Expected a bearing in degrees (0 to 359).`,
+      );
+    }
+    config.compass_orientation = normalizeDegrees(orientation);
   }
 
   if (config.max_speed !== undefined && config.max_speed !== null) {
@@ -151,6 +164,10 @@ export interface Settings {
   unit: SpeedUnit;
   arrow: ArrowMode;
   letters: CompassLetters;
+  /** Bearing (degrees, 0–359) placed at the top of the dial. */
+  compassOrientation: number;
+  /** Whether to follow the device's compass when available. */
+  compassAuto: boolean;
   colors: ColorMode;
   maxSpeed: number;
   layout: Layout;
@@ -243,6 +260,8 @@ export function resolveSettings(
     arrow: config.arrow ?? DEFAULTS.arrow,
     letters:
       letters === 'auto' ? (WEST_IS_O.has(language.split('-')[0].toLowerCase()) ? 'NESO' : 'NESW') : letters,
+    compassOrientation: normalizeDegrees(config.compass_orientation ?? DEFAULTS.compass_orientation),
+    compassAuto: config.compass_auto ?? DEFAULTS.compass_auto,
     colors: config.colors ?? DEFAULTS.colors,
     maxSpeed: config.max_speed ?? DEFAULTS.max_speed,
     layout: config.layout ?? DEFAULTS.layout,
