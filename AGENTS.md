@@ -188,8 +188,10 @@ Conventional Commits, in English, concise, no `Co-authored-by`. Details in
 - **The `select` selector deals in strings**: the history windows (`3`… `72`) are converted back to
   numbers in `fromFormData`, and `history_windows` is only written when it differs from the default.
 - **The window shown first must be one that can be picked**: `pickWindow` takes the closest of
-  `history_windows` (the shorter on a tie), whatever `history_hours` says. The history is read over
-  the longest window offered, and the switch is hidden when only one is.
+  `history_windows` (the shorter on a tie), whatever `history_hours` says, or `null` when
+  `history_windows` is explicitly empty (`[]`), which hides all history-based elements (chart,
+  wind rose, max tile, compact sparkline) and skips recorder queries. The history is read over the
+  longest window offered, and the switch is hidden when only one is.
 - **Non-breaking spaces in `Intl` output** (`5 min` in French): match with `\s`, not a plain space.
 - **Hidden elements keep their grid cell.** An option that hides a tile must change the number of
   columns (`--tiles`), otherwise an empty cell is left.

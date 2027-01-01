@@ -3,6 +3,7 @@ import {
   DEFAULTS,
   DEFAULT_HISTORY_WINDOWS,
   HISTORY_WINDOWS,
+  needsHistory,
   pickWindow,
   resolveSettings,
   sortedWindows,
@@ -80,8 +81,21 @@ describe('history windows', () => {
     expect(validateConfig({ type: 'x', history_hours: '48' }).history_hours).toBe(48);
   });
 
+  it('accepts an empty list to disable history elements', () => {
+    const config = validateConfig({ type: 'x', history_windows: [] });
+    expect(config.history_windows).toEqual([]);
+    const settings = resolveSettings(config, 'en');
+    expect(settings.historyWindows).toEqual([]);
+    expect(settings.historyHours).toBeNull();
+    expect(needsHistory(settings)).toBe(false);
+    expect(needsHistory(resolveSettings({ type: 'x', layout: 'compact', history_windows: [] }, 'en'))).toBe(
+      false,
+    );
+    expect(needsHistory(resolveSettings({ type: 'x' }, 'en'))).toBe(true);
+  });
+
   it('explains a list that is not valid', () => {
-    for (const bad of [[], [5], ['abc'], [3, 100], 'all', 12]) {
+    for (const bad of [[5], ['abc'], [3, 100], 'all', 12]) {
       expect(() => validateConfig({ type: 'x', history_windows: bad })).toThrow(
         'Invalid "history_windows": ' +
           JSON.stringify(bad) +
@@ -90,15 +104,16 @@ describe('history windows', () => {
     }
   });
 
-  it('drops the duplicates, and falls back on the default windows for an empty choice', () => {
+  it('drops duplicates, uses defaults when omitted, and keeps an explicit empty list empty', () => {
     expect(sortedWindows([24, 3, 24, 3])).toEqual([3, 24]);
-    expect(sortedWindows([])).toEqual([3, 12, 24]);
+    expect(sortedWindows([])).toEqual([]);
     expect(sortedWindows(undefined)).toEqual([3, 12, 24]);
-    expect(sortedWindows([5, 7])).toEqual([3, 12, 24]);
+    expect(sortedWindows([5, 7])).toEqual([]);
     expect(sortedWindows([72])).toEqual([72]);
   });
 
-  it('shows first the wanted window, or else the closest one that can be picked', () => {
+  it('shows first the wanted window, or else the closest one that can be picked, or null when empty', () => {
+    expect(pickWindow([], 12)).toBeNull();
     expect(pickWindow([3, 12, 24], 12)).toBe(12);
     expect(pickWindow([3, 24], 12)).toBe(3);
     expect(pickWindow([3, 6, 24], 12)).toBe(6);

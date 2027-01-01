@@ -110,7 +110,7 @@ export const fr: Strings = {
       show_beam:
         'Un dégradé de couleur du repère vers le centre. On peut préférer le masquer quand la rose des vents est affichée.',
       history_windows:
-        'Les durées entre lesquelles on peut basculer. Avec une seule, le sélecteur est masqué.',
+        'Les durées entre lesquelles on peut basculer. Avec une seule, le sélecteur est masqué ; sans aucune, les éléments liés à l’historique sont masqués.',
       animations:
         'Des traînées traversent le cadran en suivant le vent. En pause quand la carte n’est pas visible.',
       language: 'Langue de la carte ; automatique suit ton profil Home Assistant.',

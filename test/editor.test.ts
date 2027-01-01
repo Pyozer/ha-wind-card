@@ -69,13 +69,19 @@ describe('form data', () => {
     expect(picked.history_windows).toEqual([3, 6, 24, 48]);
   });
 
-  it('does not write the default windows, and brings them back when the list is emptied', () => {
+  it('does not write the default windows, and keeps an empty list when all boxes are unchecked', () => {
     expect(fromFormData({ ...toFormData(CONFIG), history_windows: ['12', '24', '3'] }, CONFIG)).toEqual(
       CONFIG,
     );
     const config: LiveWindCardConfig = { ...CONFIG, history_windows: [24] };
-    expect(fromFormData({ ...toFormData(config), history_windows: [] }, config)).toEqual(CONFIG);
-    expect(fromFormData({ ...toFormData(config), history_windows: undefined }, config)).toEqual(CONFIG);
+    const empty = fromFormData({ ...toFormData(config), history_windows: [] }, config);
+    expect(empty).toEqual({ ...CONFIG, history_windows: [] });
+    expect(toFormData(empty).history_windows).toEqual([]);
+    expect(fromFormData(toFormData(empty), empty)).toEqual(empty);
+    expect(fromFormData({ ...toFormData(config), history_windows: undefined }, config)).toEqual({
+      ...CONFIG,
+      history_windows: [],
+    });
   });
 
   it('turns the history window back into a number', () => {

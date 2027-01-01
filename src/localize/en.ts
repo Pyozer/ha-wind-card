@@ -109,7 +109,7 @@ export const en = {
       show_beam:
         'A colored gradient from the pointer towards the center. You may prefer it off when the wind rose is shown.',
       history_windows:
-        'The durations the reader can switch between. With a single one, the switch is hidden.',
+        'The durations the reader can switch between. With a single one, the switch is hidden; with none, history elements are hidden.',
       animations: 'Streaks crossing the dial, following the wind. Paused when the card is off-screen.',
       language: 'Language of the card; automatic follows your Home Assistant profile.',
     },

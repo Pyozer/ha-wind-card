@@ -97,8 +97,13 @@ export function validateConfig(input: unknown): LiveWindCardConfig {
 
   if (config.history_windows !== undefined && config.history_windows !== null) {
     const raw = config.history_windows;
-    const hours = Array.isArray(raw) ? raw.map(Number) : [];
-    if (hours.length === 0 || hours.some((h) => !HISTORY_WINDOWS.includes(h as HistoryHours))) {
+    if (!Array.isArray(raw)) {
+      throw new Error(
+        `Invalid "history_windows": ${JSON.stringify(raw)}. Expected a list made of: ${HISTORY_WINDOWS.join(', ')}.`,
+      );
+    }
+    const hours = raw.map(Number);
+    if (hours.some((h) => !HISTORY_WINDOWS.includes(h as HistoryHours))) {
       throw new Error(
         `Invalid "history_windows": ${JSON.stringify(raw)}. Expected a list made of: ${HISTORY_WINDOWS.join(', ')}.`,
       );
@@ -143,10 +148,10 @@ export interface Settings {
   colors: ColorMode;
   maxSpeed: number;
   layout: Layout;
-  /** Windows the reader can switch between, shortest first. */
+  /** Windows the reader can switch between, shortest first. Empty disables history-based elements. */
   historyWindows: HistoryHours[];
-  /** Window shown at first: always one of `historyWindows`. */
-  historyHours: HistoryHours;
+  /** Window shown at first: always one of `historyWindows`, or `null` when none are offered. */
+  historyHours: HistoryHours | null;
   showGust: boolean;
   showStats: boolean;
   showBeaufort: boolean;
@@ -158,17 +163,30 @@ export interface Settings {
   animations: boolean;
 }
 
+/** Whether the card shows anything drawn from the recorder history. */
+export function needsHistory(settings: Settings): boolean {
+  if (settings.historyWindows.length === 0) return false;
+  return settings.layout === 'compact' || settings.showHistory || settings.showStats || settings.showRose;
+}
+
 /** Languages that write the west `O` (Ouest, Oeste, Ovest). */
 const WEST_IS_O = new Set(['fr', 'es', 'it', 'pt']);
 
-/** The windows of a configuration, without duplicates and shortest first; the default ones when none. */
+/**
+ * The windows of a configuration, without duplicates and shortest first. Defaults are used only
+ * when the option is omitted (`undefined`); an explicit empty list stays empty.
+ */
 export function sortedWindows(windows: readonly number[] | undefined): HistoryHours[] {
-  const chosen = HISTORY_WINDOWS.filter((h) => windows?.includes(h));
-  return chosen.length ? chosen : [...DEFAULT_HISTORY_WINDOWS];
+  if (windows === undefined) return [...DEFAULT_HISTORY_WINDOWS];
+  return HISTORY_WINDOWS.filter((h) => windows.includes(h));
 }
 
-/** The window to show first: the wanted one, or the closest one that is selectable (the shorter on a tie). */
-export function pickWindow(windows: readonly HistoryHours[], wanted: number): HistoryHours {
+/**
+ * The window to show first: the wanted one, or the closest one that is selectable (the shorter on
+ * a tie), or `null` when no windows are offered.
+ */
+export function pickWindow(windows: readonly HistoryHours[], wanted: number): HistoryHours | null {
+  if (windows.length === 0) return null;
   if ((windows as readonly number[]).includes(wanted)) return wanted as HistoryHours;
   return windows.reduce((best, h) => (Math.abs(h - wanted) < Math.abs(best - wanted) ? h : best), windows[0]);
 }

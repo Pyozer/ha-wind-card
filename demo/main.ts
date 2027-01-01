@@ -224,6 +224,11 @@ const EXAMPLES: Record<string, LiveWindCardConfig> = {
     weather_entity: WEATHER,
     history_windows: [12],
   },
+  'No history': {
+    type: 'custom:live-wind-card',
+    weather_entity: WEATHER,
+    history_windows: [],
+  },
   Minimal: {
     type: 'custom:live-wind-card',
     weather_entity: WEATHER,

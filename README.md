@@ -133,7 +133,7 @@ out; without a direction, the pointer and the arrows are hidden.
 | `compass_letters` | `auto` | `auto` (follows the language), `NESO` (French, Spanish, Italian, Portuguese) or `NESW`. |
 | `colors` | `beaufort` | `beaufort` (color of the force) or `accent` (the theme's primary color). |
 | `max_speed` | `100` | Speed (km/h) at which the arc of the dial is full. |
-| `history_windows` | `[3, 12, 24]` | The windows the reader can switch between, among `3`, `6`, `12`, `24`, `48` and `72` hours (the last two are shown as 2 and 3 days). A single one hides the switch. |
+| `history_windows` | `[3, 12, 24]` | The windows the reader can switch between, among `3`, `6`, `12`, `24`, `48` and `72` hours (the last two are shown as 2 and 3 days). A single one hides the switch; an empty list (`[]`) hides all history-based elements (chart, wind rose, max tile and compact sparkline). |
 | `history_hours` | `12` | Window shown at first. When it is not one of `history_windows`, the closest one is used. |
 | `language` | `auto` | `auto`, `en` or `fr`. |
 

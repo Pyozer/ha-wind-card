@@ -57,7 +57,7 @@ export interface LiveWindCardConfig extends CardActions {
   layout?: Layout;
   /** History window shown at first (the closest selectable one when it is not among the windows). */
   history_hours?: HistoryHours;
-  /** History windows the reader can switch between; one alone hides the switch. */
+  /** History windows the reader can switch between; one alone hides the switch, none hides history elements. */
   history_windows?: HistoryHours[];
 
   show_gust?: boolean;

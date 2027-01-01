@@ -11,7 +11,7 @@ import {
 import { classMap } from 'lit/directives/class-map.js';
 import { actionHandlers, isInteractive } from './actions';
 import { buildChart, PLOT_HEIGHT, sparkPaths, type ChartModel } from './chart';
-import { resolveSettings, validateConfig, watchedEntities, type Settings } from './config';
+import { needsHistory, resolveSettings, validateConfig, watchedEntities, type Settings } from './config';
 import { guessConfig } from './entities';
 import {
   buildSeries,
@@ -192,22 +192,21 @@ export class LiveWindCard extends LitElement {
 
   /** Whether the layout shows something drawn from the history. */
   private _needsHistory(): boolean {
-    const s = this._settings;
-    return !!s && (s.layout === 'compact' || s.showHistory || s.showStats || s.showRose);
+    return !!this._settings && needsHistory(this._settings);
   }
 
   private _startHistory(): void {
     if (this._historyTimer !== undefined || !this.hass || !this.isConnected || !this._needsHistory()) return;
-    this._historyTimer = window.setInterval(
-      () => void this._refreshHistory(),
-      historyRefreshMs(this._span()),
-    );
+    const span = this._span();
+    if (span <= 0) return;
+    this._historyTimer = window.setInterval(() => void this._refreshHistory(), historyRefreshMs(span));
     void this._refreshHistory();
   }
 
-  /** Hours of history to read: the longest window the reader can pick. */
+  /** Hours of history to read: the longest window the reader can pick, or 0 when none. */
   private _span(): number {
-    return Math.max(...(this._settings?.historyWindows ?? [24]));
+    const windows = this._settings?.historyWindows;
+    return windows?.length ? Math.max(...windows) : 0;
   }
 
   private _stopHistory(): void {
@@ -325,10 +324,16 @@ export class LiveWindCard extends LitElement {
     return (this._handlers ??= actionHandlers(this, () => this._actions()));
   }
 
+  /** The active history window, or `null` when no history windows are enabled. */
+  private _activePeriod(): HistoryHours | null {
+    return this._period ?? this._settings?.historyHours ?? null;
+  }
+
   /** The history of the window shown, ending on the current reading. */
   private _series(): WindPoint[] {
-    if (!this._history || !this._settings) return [];
-    return windowOf(withLive(this._history, this._reading), this._period ?? this._settings.historyHours);
+    const period = this._activePeriod();
+    if (!this._history || period === null) return [];
+    return windowOf(withLive(this._history, this._reading), period);
   }
 
   private _view(): WindView | undefined {
@@ -339,7 +344,7 @@ export class LiveWindCard extends LitElement {
       language: this._language,
       t: this._t,
       peak: peakOf(this._series()),
-      period: this._period ?? this._settings.historyHours,
+      period: this._activePeriod(),
       configured: !!this._sources.speed,
     });
   }
@@ -379,6 +384,7 @@ export class LiveWindCard extends LitElement {
 
   private _renderFull(view: WindView): TemplateResult {
     const s = this._settings!;
+    const hasHistory = s.historyHours !== null;
     const sub = this._subtitle();
     return html`
       <div class="head">
@@ -395,13 +401,13 @@ export class LiveWindCard extends LitElement {
         ${
           s.showStats || s.showBeaufort
             ? html`<div class="side">
-                ${s.showStats ? this._renderStats(view, s.showGust ? 3 : 2) : nothing}
+                ${s.showStats ? this._renderStats(view, (s.showGust ? 2 : 1) + (hasHistory ? 1 : 0)) : nothing}
                 ${s.showBeaufort ? this._renderScale(view) : nothing}
               </div>`
             : nothing
         }
       </div>
-      ${s.showHistory ? this._renderHistory() : nothing}
+      ${s.showHistory && hasHistory ? this._renderHistory() : nothing}
     `;
   }
 
@@ -426,7 +432,7 @@ export class LiveWindCard extends LitElement {
       <div class="dial">
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
           <circle class="dial-disc" cx="120" cy="120" r="118" />
-          ${s.showRose && view.available ? this._renderRose() : nothing}
+          ${s.showRose && s.historyHours !== null && view.available ? this._renderRose() : nothing}
           ${TICKS.map(
             (t) =>
               svg`<line class="dial-tick ${t.major ? 'major' : ''}" x1=${t.from.x} y1=${t.from.y} x2=${t.to.x} y2=${t.to.y} />`,
@@ -519,6 +525,7 @@ export class LiveWindCard extends LitElement {
   private _renderStats(view: WindView, count: number): TemplateResult {
     const s = this._settings!;
     const icon = (path: string) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>`;
+    const period = this._activePeriod();
     return html`
       <div class="stats" style="--tiles: ${count}">
         ${
@@ -545,13 +552,17 @@ export class LiveWindCard extends LitElement {
             ${view.bearing === null ? '–' : this._t('card.toward', { point: view.toward.toLowerCase() })}
           </div>
         </div>
-        <div class="stat">
-          <div class="label">
-            ${icon(mdiTrendingUp)}${this._t('card.max', { period: windowLabel(this._t, this._period ?? s.historyHours) })}
-          </div>
-          <div class="value">${this._withUnit(view.maxSpeed, view.unit)}</div>
-          <div class="note">${view.maxAt}</div>
-        </div>
+        ${
+          period !== null
+            ? html`<div class="stat">
+                <div class="label">
+                  ${icon(mdiTrendingUp)}${this._t('card.max', { period: windowLabel(this._t, period) })}
+                </div>
+                <div class="value">${this._withUnit(view.maxSpeed, view.unit)}</div>
+                <div class="note">${view.maxAt}</div>
+              </div>`
+            : nothing
+        }
       </div>
     `;
   }
@@ -589,9 +600,10 @@ export class LiveWindCard extends LitElement {
 
   // --- History ---
 
-  private _renderHistory(): TemplateResult {
+  private _renderHistory(): TemplateResult | typeof nothing {
     const s = this._settings!;
-    const period = this._period ?? s.historyHours;
+    const period = this._activePeriod();
+    if (period === null) return nothing;
     const stop = (ev: Event) => ev.stopPropagation();
     return html`
       <div class="hist" @pointerdown=${stop} @click=${stop} @keydown=${stop}>
@@ -638,9 +650,10 @@ export class LiveWindCard extends LitElement {
 
   private _chartModel(): ChartModel | undefined {
     const s = this._settings!;
-    if (this._chartWidth < 40) return undefined;
+    const period = this._activePeriod();
+    if (this._chartWidth < 40 || period === null) return undefined;
     const language = this._language;
-    const time = clockFormat(this._period ?? s.historyHours, language);
+    const time = clockFormat(period, language);
     return buildChart({
       points: this._series(),
       width: this._chartWidth,
@@ -731,10 +744,11 @@ export class LiveWindCard extends LitElement {
   private _renderTip(m: ChartModel): TemplateResult | typeof nothing {
     const point = this._scrubPoint();
     const s = this._settings!;
-    if (!point) return nothing;
+    const period = this._activePeriod();
+    if (!point || period === null) return nothing;
     const series = this._series();
     const last = point.index === series.length - 1;
-    const time = clockFormat(this._period ?? s.historyHours, this._language).format(point.t);
+    const time = clockFormat(period, this._language).format(point.t);
     const value = (kmh: number | null) => (kmh === null ? '–' : formatSpeed(kmh, s.unit, this._language));
     const left = Math.min(Math.max(m.x(point.index), 62), m.plotWidth - 20);
     return html`<div class="tip" style="left:${left}px">
@@ -778,11 +792,10 @@ export class LiveWindCard extends LitElement {
     const s = this._settings!;
     const hidden = view.bearing === null;
     const point = view.bearing === null ? '' : pointName(this._t, view.bearing);
-    const spark = sparkPaths(
-      windowOf(this._history ? withLive(this._history, this._reading) : [], 3),
-      76,
-      48,
-    );
+    const spark =
+      s.historyHours !== null
+        ? sparkPaths(windowOf(this._history ? withLive(this._history, this._reading) : [], 3), 76, 48)
+        : [];
     const id = `${this._uid}-s`;
     return html`
       <div class="mini">

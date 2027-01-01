@@ -55,9 +55,10 @@ export function fromFormData(
     const value = NUMERIC_SELECTS.has(key) ? Number(raw) : raw;
     if (value !== DEFAULTS[key]) out[key] = value;
   }
-  // Written only when it differs from the default windows; emptying the list brings the default back.
+  // Written only when it differs from the default windows; unchecking every box keeps the list
+  // empty instead of snapping back to the defaults.
   const windows = Array.isArray(data.history_windows) ? sortedWindows(data.history_windows.map(Number)) : [];
-  if (windows.length && windows.join() !== DEFAULT_HISTORY_WINDOWS.join()) out.history_windows = windows;
+  if (windows.join() !== DEFAULT_HISTORY_WINDOWS.join()) out.history_windows = windows;
   for (const key of FREE_KEYS) {
     const value = data[key];
     if (value === undefined || value === null || value === '') continue;

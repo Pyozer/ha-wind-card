@@ -70,7 +70,7 @@ describe('buildView', () => {
       /^(Mon|Sun|Tue).*30/,
     );
     expect(view(reading(), {}, 'en', true, { speed: null, at: null, gust: null }).maxAt).toBe('–');
-    expect(view(reading(), {}, 'en', true, { speed: 40, at: PEAK_TIME, gust: 60 }, null).maxAt).toBe('–');
+    expect(view(reading(), { history_windows: [] }, 'en').maxAt).toBe('–');
   });
 
   it('converts to the display unit, with its decimals', () => {
