@@ -15,6 +15,7 @@ export const en = {
     gusts_up_to: 'gusts {value}',
     gust_short: 'gust',
     enable_compass: 'Enable device compass',
+    disable_compass: 'Return to fixed orientation',
     beaufort_scale: 'Beaufort scale',
     history: 'History',
     speed: 'Speed',

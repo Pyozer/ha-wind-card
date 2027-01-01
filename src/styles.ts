@@ -251,6 +251,11 @@ export const cardStyles = css`
     color: var(--lwc-text);
   }
 
+  .compass-btn.on {
+    color: var(--lwc-c);
+    background: color-mix(in srgb, var(--lwc-c) 16%, transparent);
+  }
+
   .compass-btn:focus-visible {
     outline: 2px solid var(--lwc-accent);
   }

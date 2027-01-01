@@ -16,6 +16,7 @@ export const fr: Strings = {
     gusts_up_to: 'rafales {value}',
     gust_short: 'raf.',
     enable_compass: 'Activer la boussole de l’appareil',
+    disable_compass: 'Revenir à l’orientation fixe',
     beaufort_scale: 'Échelle de Beaufort',
     history: 'Historique',
     speed: 'Vitesse',

@@ -133,7 +133,7 @@ out; without a direction, the pointer and the arrows are hidden.
 | `arrow` | `to` | `to`: the arrow shows where the wind blows to. `from`: where it comes from. |
 | `compass_letters` | `auto` | `auto` (follows the language), `NESO` (French, Spanish, Italian, Portuguese) or `NESW`. |
 | `compass_orientation` | `0` | Bearing in degrees (`0`–`359`) placed at the top of the dial (`0` = North, `90` = East, `180` = South, `270` = West), to align the compass with your house. |
-| `compass_auto` | `false` | Auto-rotates the dial using your phone's compass when available (requires HTTPS; tap the dial icon on iOS). Falls back to `compass_orientation` on desktop. |
+| `compass_auto` | `false` | Auto-rotates the dial using your phone's compass when available (requires HTTPS; tap the dial icon to toggle between live compass and fixed orientation). Falls back to `compass_orientation` on desktop. |
 | `colors` | `beaufort` | `beaufort` (color of the force) or `accent` (the theme's primary color). |
 | `max_speed` | `100` | Speed (km/h) at which the arc of the dial is full. |
 | `history_windows` | `[3, 12, 24]` | The windows the reader can switch between, among `3`, `6`, `12`, `24`, `48` and `72` hours (the last two are shown as 2 and 3 days). A single one hides the switch; an empty list (`[]`) hides all history-based elements (chart, wind rose, max tile and compact sparkline). |

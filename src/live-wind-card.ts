@@ -11,7 +11,7 @@ import {
 import { classMap } from 'lit/directives/class-map.js';
 import { actionHandlers, isInteractive } from './actions';
 import { buildChart, PLOT_HEIGHT, sparkPaths, type ChartModel } from './chart';
-import { DeviceCompass } from './compass';
+import { DeviceCompass, IDLE_COMPASS, type CompassSnapshot } from './compass';
 import {
   needsHistory,
   resolveSettings,
@@ -97,8 +97,7 @@ export class LiveWindCard extends LitElement {
     _scrub: { state: true },
     _chartWidth: { state: true },
     _now: { state: true },
-    _deviceHeading: { state: true },
-    _compassPrompt: { state: true },
+    _compassState: { state: true },
   };
 
   declare hass?: HomeAssistant;
@@ -111,10 +110,8 @@ export class LiveWindCard extends LitElement {
   declare _scrub: number | null;
   declare _chartWidth: number;
   declare _now: number;
-  /** Live heading from the device's compass when `compass_auto` is on, `null` otherwise. */
-  declare _deviceHeading: number | null;
-  /** True on iOS when `compass_auto` needs a tap to request compass permission. */
-  declare _compassPrompt: boolean;
+  /** Live device compass state when `compass_auto` is enabled. */
+  declare _compassState: CompassSnapshot;
 
   private _uid = `lwc${++instances}`;
   private _sources: WindSources = {};
@@ -126,7 +123,6 @@ export class LiveWindCard extends LitElement {
   private _streaks?: StreakCanvas;
   private _streakCanvas?: HTMLCanvasElement;
   private _compass?: DeviceCompass;
-  private _compassDenied = false;
   private _visible = true;
   private _resize?: ResizeObserver;
   private _intersection?: IntersectionObserver;
@@ -142,8 +138,7 @@ export class LiveWindCard extends LitElement {
     this._scrub = null;
     this._chartWidth = 0;
     this._now = Date.now();
-    this._deviceHeading = null;
-    this._compassPrompt = false;
+    this._compassState = IDLE_COMPASS;
   }
 
   static getConfigElement(): HTMLElement {
@@ -163,7 +158,6 @@ export class LiveWindCard extends LitElement {
     this._period = undefined;
     this._scrub = null;
     this._handlers = undefined;
-    this._compassDenied = false;
     this._stopCompass();
     this._stopHistory();
   }
@@ -209,7 +203,7 @@ export class LiveWindCard extends LitElement {
     this._streaks?.destroy();
     this._streaks = undefined;
     this._streakCanvas = undefined;
-    this._stopCompass();
+    this._compass?.suspend();
     this._stopHistory();
   }
 
@@ -309,44 +303,34 @@ export class LiveWindCard extends LitElement {
   /** Effective bearing placed at the top of the dial (device compass when active, else configured). */
   private _heading(): number {
     if (!this._settings) return 0;
-    return this._settings.compassAuto && this._deviceHeading !== null
-      ? this._deviceHeading
+    return this._settings.compassAuto && this._compassState.heading !== null
+      ? this._compassState.heading
       : this._settings.compassOrientation;
   }
 
   private _isLiveCompass(): boolean {
-    return !!this._settings?.compassAuto && this._deviceHeading !== null;
+    return !!this._settings?.compassAuto && this._compassState.heading !== null;
   }
 
   private _syncCompass(): void {
-    if (!this.isConnected || !this._settings?.compassAuto || this._compassDenied) {
+    if (!this.isConnected || !this._settings?.compassAuto) {
       this._stopCompass();
       return;
     }
-    if (this._compass) return;
-    this._compass = new DeviceCompass((heading) => {
-      this._deviceHeading = heading;
-    });
+    this._compass ??= new DeviceCompass((state) => (this._compassState = state));
     this._compass.setVisible(this._visible);
-    this._compassPrompt = this._compass.start() === 'prompt';
+    this._compass.start();
   }
 
   private _stopCompass(): void {
     this._compass?.stop();
     this._compass = undefined;
-    this._deviceHeading = null;
-    this._compassPrompt = false;
+    this._compassState = IDLE_COMPASS;
   }
 
-  private _enableCompass = async (ev: Event): Promise<void> => {
+  private _toggleCompass = (ev: Event): void => {
     ev.stopPropagation();
-    if (!this._compass) return;
-    const granted = await this._compass.requestPermission();
-    this._compassPrompt = false;
-    if (!granted) {
-      this._compassDenied = true;
-      this._stopCompass();
-    }
+    void this._compass?.toggle();
   };
 
   /** Creates the streak animation on the canvas of the dial, and feeds it the wind. */
@@ -565,17 +549,20 @@ export class LiveWindCard extends LitElement {
     `;
   }
 
-  /** Button shown only on iOS when `compass_auto` needs a tap to grant sensor permission. */
+  /** Toggle between live device compass and fixed orientation (shown when compass is available). */
   private _renderCompassButton(): TemplateResult | typeof nothing {
-    if (!this._compassPrompt) return nothing;
+    if (!this._settings?.compassAuto || !this._compassState.canToggle) return nothing;
+    const active = this._compassState.active;
+    const label = this._t(active ? 'card.disable_compass' : 'card.enable_compass');
     const stop = (ev: Event) => ev.stopPropagation();
     return html`<button
-      class="compass-btn"
+      class=${classMap({ 'compass-btn': true, on: active })}
       type="button"
-      aria-label=${this._t('card.enable_compass')}
-      title=${this._t('card.enable_compass')}
+      aria-pressed=${active ? 'true' : 'false'}
+      aria-label=${label}
+      title=${label}
       @pointerdown=${stop}
-      @click=${this._enableCompass}
+      @click=${this._toggleCompass}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${mdiCompassOutline} /></svg>
     </button>`;
