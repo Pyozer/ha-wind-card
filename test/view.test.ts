@@ -15,13 +15,27 @@ const reading = (over: Partial<WindReading> = {}): WindReading => ({
   updated: null,
   ...over,
 });
-const view = (r: WindReading, config: Partial<LiveWindCardConfig> = {}, language = 'en', configured = true) =>
+const PEAK_TIME = Date.UTC(2026, 9, 26, 14, 30);
+
+const view = (
+  r: WindReading,
+  config: Partial<LiveWindCardConfig> = {},
+  language = 'en',
+  configured = true,
+  peak: { speed: number | null; at: number | null; gust: number | null } = {
+    speed: 40,
+    at: PEAK_TIME,
+    gust: 60,
+  },
+  period?: 3 | 6 | 12 | 24 | 48 | 72 | null,
+) =>
   buildView({
     reading: r,
     settings: resolveSettings({ type: 'x', ...config }, language),
     language,
     t: t(language),
-    peak: { speed: 40, at: 0, gust: 60 },
+    peak,
+    period,
     configured,
   });
 
@@ -40,11 +54,23 @@ describe('buildView', () => {
       origin: 'West',
       toward: 'East',
       maxSpeed: '40',
-      maxGust: '60',
     });
+    expect(v.maxAt).toMatch(/^at .*30/);
     expect(v.summary).toBe('25 km/h, Moderate breeze, Wind from West');
     const fr = view(reading(), {}, 'fr');
     expect(fr).toMatchObject({ caption: 'Jolie brise', letters: 'O', origin: 'Ouest', toward: 'Est' });
+    expect(fr.maxAt).toMatch(/^à .*30/);
+  });
+
+  it('formats peak time with weekday for multi-day windows, and dash when unavailable', () => {
+    expect(view(reading(), { history_windows: [48], history_hours: 48 }, 'en').maxAt).toMatch(
+      /^(Mon|Sun|Tue).*30/,
+    );
+    expect(view(reading(), {}, 'en', true, { speed: 40, at: PEAK_TIME, gust: 60 }, 48).maxAt).toMatch(
+      /^(Mon|Sun|Tue).*30/,
+    );
+    expect(view(reading(), {}, 'en', true, { speed: null, at: null, gust: null }).maxAt).toBe('–');
+    expect(view(reading(), {}, 'en', true, { speed: 40, at: PEAK_TIME, gust: 60 }, null).maxAt).toBe('–');
   });
 
   it('converts to the display unit, with its decimals', () => {

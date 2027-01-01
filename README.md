@@ -44,7 +44,7 @@ sliders and presets for the wind, example configurations and a YAML editor. No H
 - **Beaufort force** in the center, in the header and on a 13-segment scale. The whole card takes
   the color of the current force, from calm grey-blue to violet for a hurricane.
 - **Tiles** for the gusts, the direction (letters, degrees and where it blows to) and the maximum
-  of the period.
+  of the period (with the time it occurred).
 - **History** from 3 hours to 3 days, with the gusts, a direction arrow per sample and a cursor
   that follows a finger or the pointer. You choose which windows the reader can switch between
   (3, 6, 12, 24 hours, 2 or 3 days; 3, 12 and 24 hours by default). Read from the recorder; the

@@ -2,9 +2,11 @@ import type { Settings } from './config';
 import type { Peak } from './history';
 import type { LocalizeKey } from './localize/localize';
 import type { WindReading } from './reading';
+import type { HistoryHours } from './types';
 import {
   arcFraction,
   beaufortForce,
+  clockFormat,
   formatSpeed,
   oppositeBearing,
   pointIndex,
@@ -41,7 +43,8 @@ export interface WindView {
   arcSpeed: number;
   arcGust: number;
   maxSpeed: string;
-  maxGust: string;
+  /** When the highest speed of the window happened, `–` when unavailable. */
+  maxAt: string;
   /** For screen readers. */
   summary: string;
 }
@@ -70,11 +73,13 @@ export interface ViewInput {
   t: Translate;
   /** Peaks of the window shown. */
   peak: Peak;
+  /** Window currently displayed, in hours (defaults to `settings.historyHours`). */
+  period?: HistoryHours | null;
   /** Whether an entity to read is configured at all. */
   configured: boolean;
 }
 
-export function buildView({ reading, settings, language, t, peak, configured }: ViewInput): WindView {
+export function buildView({ reading, settings, language, t, peak, period, configured }: ViewInput): WindView {
   const speed = reading.speed;
   const available = speed !== null;
   const force = available ? beaufortForce(speed) : 0;
@@ -86,6 +91,12 @@ export function buildView({ reading, settings, language, t, peak, configured }: 
   const toward = bearing === null ? DASH : pointName(t, oppositeBearing(bearing));
   const caption = available ? forceName(t, force) : configured ? t('card.unavailable') : t('card.no_source');
   const gust = reading.gust ?? speed;
+  const activePeriod = period === undefined ? settings.historyHours : period;
+  let maxAt = DASH;
+  if (peak.at !== null && activePeriod !== null) {
+    const formatted = clockFormat(activePeriod, language).format(peak.at);
+    maxAt = activePeriod > 24 ? formatted : t('card.at_time', { time: formatted });
+  }
 
   return {
     available,
@@ -103,7 +114,7 @@ export function buildView({ reading, settings, language, t, peak, configured }: 
     arcSpeed: available ? arcFraction(speed, settings.maxSpeed) * 100 : 0,
     arcGust: available && gust !== null ? arcFraction(Math.max(gust, speed), settings.maxSpeed) * 100 : 0,
     maxSpeed: text(peak.speed),
-    maxGust: text(peak.gust),
+    maxAt,
     summary: available
       ? `${text(speed)} ${unit}, ${caption}${bearing === null ? '' : `, ${t('card.wind_from', { point: origin })}`}`
       : caption,

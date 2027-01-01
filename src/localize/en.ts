@@ -11,6 +11,7 @@ export const en = {
     origin: 'From',
     toward: 'towards {point}',
     max: 'Max · {period}',
+    at_time: 'at {time}',
     gusts_up_to: 'gusts {value}',
     gust_short: 'gust',
     beaufort_scale: 'Beaufort scale',

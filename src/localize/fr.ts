@@ -12,6 +12,7 @@ export const fr: Strings = {
     origin: 'Provenance',
     toward: 'vers {point}',
     max: 'Max · {period}',
+    at_time: 'à {time}',
     gusts_up_to: 'rafales {value}',
     gust_short: 'raf.',
     beaufort_scale: 'Échelle de Beaufort',

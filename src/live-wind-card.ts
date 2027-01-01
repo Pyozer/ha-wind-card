@@ -339,6 +339,7 @@ export class LiveWindCard extends LitElement {
       language: this._language,
       t: this._t,
       peak: peakOf(this._series()),
+      period: this._period ?? this._settings.historyHours,
       configured: !!this._sources.speed,
     });
   }
@@ -518,7 +519,6 @@ export class LiveWindCard extends LitElement {
   private _renderStats(view: WindView, count: number): TemplateResult {
     const s = this._settings!;
     const icon = (path: string) => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>`;
-    const peak = peakOf(this._series());
     return html`
       <div class="stats" style="--tiles: ${count}">
         ${
@@ -550,9 +550,7 @@ export class LiveWindCard extends LitElement {
             ${icon(mdiTrendingUp)}${this._t('card.max', { period: windowLabel(this._t, this._period ?? s.historyHours) })}
           </div>
           <div class="value">${this._withUnit(view.maxSpeed, view.unit)}</div>
-          <div class="note">
-            ${peak.gust === null ? '–' : this._t('card.gusts_up_to', { value: view.maxGust })}
-          </div>
+          <div class="note">${view.maxAt}</div>
         </div>
       </div>
     `;
