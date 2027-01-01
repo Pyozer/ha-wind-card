@@ -1,6 +1,6 @@
 {
   "name": "live-wind-card",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "description": "Modern animated wind card for Home Assistant: speed, gusts, direction and history",
   "private": true,
   "type": "module",
